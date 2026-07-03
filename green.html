@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 나의 전생 알아보기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Jua', sans-serif;
+        }
+        body {
+            background-color: #e8f5e9;
+            background-image: radial-gradient(#c8e6c9 15%, transparent 16%), radial-gradient(#a5d6a7 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #2e7d32;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(46, 125, 50, 0.15);
+            padding: 40px 25px;
+            text-align: center;
+            border: 4px solid #81c784;
+            position: relative;
+            overflow: hidden;
+        }
+        h1 {
+            color: #1b5e20;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #4caf50;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        .btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+            word-break: keep-all;
+            line-height: 1.4;
+        }
+        .btn:hover {
+            background-color: #388e3c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(56, 142, 60, 0.4);
+        }
+        .progress-bar {
+            width: 100%;
+            background-color: #c8e6c9;
+            border-radius: 15px;
+            height: 14px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: #4caf50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-tone {
+            font-size: 14px;
+            color: #81c784;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .question-text {
+            font-size: 22px;
+            color: #1b5e20;
+            margin-bottom: 30px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: keep-all;
+        }
+        .result-emoji {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+        .result-title {
+            font-size: 26px;
+            color: #1b5e20;
+            margin-bottom: 15px;
+        }
+        .result-desc {
+            background-color: #f1f8e9;
+            padding: 20px;
+            border-radius: 20px;
+            color: #333;
+            font-size: 16px;
+            text-align: left;
+            margin-bottom: 25px;
+            border: 2px dashed #a5d6a7;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-15px);}
+            60% {transform: translateY(-7px);}
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen">
+            <div style="font-size: 60px; margin-bottom: 10px;">🌲🐿️🌱</div>
+            <h1>나의 전생 알아보기</h1>
+            <p>푸릇푸릇한 신비의 숲에 오신 걸 환영해요!<br>7가지 질문에 답하고 당신의 영혼이 담긴<br>진짜 전생을 확인해보세요.</p>
+            <button class="btn" onclick="startQuiz()">🌱 전생의 문 열기</button>
+        </div>
+
+        <div id="question-screen" class="hidden">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="question-tone" id="q-tone"></div>
+            <div class="question-text" id="q-text"></div>
+            <button class="btn" id="btn-a" onclick="selectAnswer(0)"></button>
+            <button class="btn" id="btn-b" onclick="selectAnswer(1)"></button>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <div class="result-emoji" id="r-emoji"></div>
+            <div class="result-title" id="r-title"></div>
+            <div class="result-desc" id="r-desc"></div>
+            <button class="btn" onclick="location.reload()">🔄 다시 숲으로 돌아가기</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                tone: "✨ 몽환적이고 신비로운 말투",
+                q: "어느 날 아침, 눈을 뜨니 창밖으로 처음 보는 신비로운 숲이 보여. 너의 마음을 단숨에 사로잡은 건 뭐야?",
+                a: ["끝없이 자유롭게 뻗어나가는 바람과 드넓은 초원", "아늑하고 고요한 분위기를 풍기는 나무 속 작은 집"],
+                type: [0, 1] // 0: 외향/자유, 1: 내향/안정
+            },
+            {
+                tone: "🎶 발랄하고 귀여운 친구의 말투",
+                q: "친구들이랑 신나는 모험을 떠났어! 길을 걷다 엄청 달콤해 보이는 열매를 발견했는데, 어떻게 할까용~?",
+                a: ["\"얘들아! 이거 진짜 맛있겠다, 다 같이 나눠 먹자!\"", "\"일단 비상식량으로 쓸 수 있으니 내 가방에 쏙 챙겨야지!\""],
+                type: [0, 1] // 0: 사교/공감, 1: 실리/독립
+            },
+            {
+                tone: "🔥 진지하고 웅장한 말투",
+                q: "운명의 거대한 장애물이 당신의 눈앞을 가로막고 있습니다. 이 결정적인 순간, 당신이 택할 길은 무엇입니까?",
+                a: ["두려움을 떨쳐내고 내 힘으로 정면 돌파한다!", "지혜를 발휘하여 안전하게 우회할 지름길을 찾는다."],
+                type: [0, 1] // 0: 도전/행동, 1: 지혜/분석
+            },
+            {
+                tone: "💤 나른하고 편안한 말투",
+                q: "아아~ 드디어 찾아온 완벽한 휴일이야... 오늘 하루는 어떻게 보낼 예정이야...?",
+                a: ["따스한 햇살 아래서 아무 생각 없이 뒹굴뒹굴 낮잠 자기", "평소 해보고 싶었던 재미있는 일이나 취미 찾아 움직이기"],
+                type: [1, 0]
+            },
+            {
+                tone: "단호하고 철두철미한 전문가의 말투",
+                q: "중요한 임무를 완수해야 합니다. 당신이 결과물을 낼 때 가장 중요하게 생각하는 핵심 가치는 무엇입니까?",
+                a: ["한 치의 오차도 없는 정확한 규칙 준수와 완벽함", "틀을 깨는 독창적인 아이디어와 과정 속의 즐거움"],
+                type: [1, 0]
+            },
+            {
+                tone: "🌷 따뜻하고 다정한 말투",
+                q: "지쳐서 홀로 울고 있는 누군가를 보았을 때, 당신의 마음속에서 가장 먼저 일어나는 생각은 무엇인가요?",
+                a: ["\"얼마나 힘들었을까...\" 말없이 따뜻하게 곁을 지켜주고 싶어.", "\"어떤 문제 때문에 그럴까?\" 실질적인 해결책을 찾아주고 싶어."],
+                type: [0, 1]
+            },
+            {
+                tone: "🌌 밤하늘의 별이 속삭이는 말투",
+                q: "별들이 네게 물어. 오랜 여행 끝에 네가 진정으로 바라는 삶의 모습은 어떤 빛깔이니?",
+                a: ["세상에 이름을 떨치며 화려하게 타오르는 열정적인 삶", "누구에게도 방해받지 않고 평화롭고 잔잔하게 흘러가는 삶"],
+                type: [0, 1]
+            }
+        ];
+
+        const results = [
+            {
+                emoji: "🐯",
+                title: "[동물] 숲을 호령하는 용맹한 '호랑이'",
+                desc: "당신의 전생은 숲속의 절대 강자, 호랑이였습니다! 두려움 앞에서도 굴복하지 않는 당당함과 뜨거운 열정을 품고 살았네요. 남들의 시선에 얽매이기보단 스스로의 길을 개척하는 타고난 리더십을 가졌습니다."
+            },
+            {
+                emoji: "🐱",
+                title: "[동물] 햇살 아래 낮잠 자는 '고양이'",
+                desc: "당신의 전생은 평화로운 숲속 공터의 여유로운 고양이였습니다! 독립적이고 나만의 공간과 시간을 아주 중요하게 생각해요. 남이 뭐라 하든 나만의 템포를 유지하며 행복을 찾는 지혜로운 영혼입니다."
+            },
+            {
+                emoji: "🦤",
+                title: "[동물] 초원을 달리는 엉뚱한 '타조'",
+                desc: "당신의 전생은 바람을 가르며 달리는 자유 영혼 타조였습니다! 틀에 박힌 것을 싫어하고 독창적이며 호기심이 넘칩니다. 때로는 엉뚱하다는 소리를 듣지만, 그 유쾌함이 주변 사람들을 행복하게 만들어주었습니다."
+            },
+            {
+                emoji: "🐶",
+                title: "[동물] 다정하고 충직한 '강아지'",
+                desc: "당신의 전생은 사랑이 넘치는 다정한 강아지였습니다! 주변 사람들의 감정에 깊이 공감하고, 함께 어울려 지내는 것을 최고의 행복으로 여겼네요. 따뜻한 마음씨로 언제나 숲속 친구들의 위로가 되어주었습니다."
+            },
+            {
+                emoji: "📜",
+                title: "[사람] 정의로운 조선시대 '암행어사'",
+                desc: "당신의 전생은 전국을 누비며 정의를 구현하던 암행어사였습니다! 뛰어난 분석력과 원칙을 지키는 단호함을 가졌으면서도, 어려운 사람을 돕고자 하는 사명감이 깊었습니다. 문제를 똑부러지게 해결하는 지혜로운 인간이었습니다."
+            },
+            {
+                emoji: "🪈",
+                title: "[사람] 자연을 노래하는 숲속의 '방랑 시인'",
+                desc: "당신의 전생은 숲과 바람을 벗 삼아 노래하던 시인이었습니다! 감수성이 풍부하고 예술적인 가치를 사랑하며, 얽매이지 않는 자유를 꿈꿨습니다. 일상의 작은 낭만도 놓치지 않는 아름다운 영혼을 지녔습니다."
+            },
+            {
+                emoji: "🪨",
+                title: "[무생물] 천년을 묵묵히 버틴 '숲속의 바위'",
+                desc: "당신의 전생은 비바람에도 흔들리지 않는 숲속의 거대한 바위였습니다! 굳건하고 변함없는 태도로 세상의 풍파를 초연하게 바라보았네요. 주위 사람들에게 거대한 쉼터이자 든든한 버팀목이 되어주던 묵직한 존재였습니다."
+            },
+            {
+                emoji: "🍵",
+                title: "[무생물] 언 손을 녹여주는 '따뜻한 찻잔'",
+                desc: "당신의 전생은 추운 날 지친 마음을 녹여주던 따뜻한 차가 담긴 찻잔이었습니다! 자신을 내어주어 남에게 안락함과 평온을 선물하는 온화한 기운을 가졌습니다. 소박하지만 절대 없어서는 안 될 소중한 힐링의 존재였습니다."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('q-tone').innerText = q.tone;
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('btn-a').innerText = q.a[0];
+            document.getElementById('btn-b').innerText = q.a[1];
+            
+            const progressPercent = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progressPercent + '%';
+        }
+
+        function selectAnswer(choice) {
+            score += questions[currentQuestion].type[choice];
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // 점수와 질문 선택 패턴을 조합해 8가지 결과 중 하나로 매핑
+            let resultIndex = Math.floor((score / questions.length) * results.length);
+            if (resultIndex >= results.length) resultIndex = results.length - 1;
+
+            const res = results[resultIndex];
+            document.getElementById('r-emoji').innerText = res.emoji;
+            document.getElementById('r-title').innerText = res.title;
+            document.getElementById('r-desc').innerText = res.desc;
+        }
+    </script>
+</body>
+</html>
